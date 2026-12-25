@@ -1,7 +1,7 @@
 // Рендер: загрузка геометрии, материалы, снег, небо, туман, постобработка
 import * as THREE from 'three';
 const C=(r,g,b)=>new THREE.Color(r,g,b);
-export const LOW={v:false},LITE={v:false};
+export const LOW={v:false},LITE={v:false},ULT={v:false};
 // лёгкий рендер: рассеянный свет без карт отражений и без карт нормалей на городе
 const STD=o=>{if(!LITE.v)return new THREE.MeshStandardMaterial(o);const p={...o};for(const k of['roughness','metalness','normalMap','normalScale'])delete p[k];return new THREE.MeshLambertMaterial(p)};
 // шум заранее посчитан в текстуру: одна выборка вместо четырёх хешей
@@ -38,7 +38,7 @@ export function patch(m,o){const own=o.own||{};m.userData.own=own;
   f=`uniform vec3 uSkyU,uSkyH,uSkyD;uniform float uL1,uL2,uB,uWin,uT,uSnow,uEnv,uBz,uLive,uLv2;uniform sampler2D uSn,uSnN;varying vec3 vW;varying vec3 vWN;
   ${o.kind==='v'?'varying vec4 vB;varying vec3 vL2;':o.kind==='lm'?'varying vec2 vLm;uniform sampler2D uLa,uLb,uLs;':'uniform vec4 uP;uniform float uHot;'}${o.glow?'varying float vG;':''}
   ${o.ground?'uniform vec4 uHo[2];uniform sampler2D uMask,uGl,uMk2,uGl2,uTm,uAs,uPv,uAsN,uPvN;uniform vec4 uGR;uniform vec2 uOf;':''}${o.fac||o.multi?'varying vec3 vR;':''}${o.fac?'uniform sampler2D uFac;uniform vec4 uFA['+FA.length*2+'];uniform float uFM['+FA.length+'];':''}${NOI}${FOG}
-  float gSky,gSnow=0.,gRo=0.;vec3 gL,gNT;vec3 gEmi=vec3(0.);\n`+f;
+  float gSky,gSnow=0.,gRo=0.,gWet=0.;vec3 gL,gNT;vec3 gEmi=vec3(0.);\n`+f;
   // запечённый свет
   const SN=o.multi?'vR.z':(o.snow||0).toFixed(2);const bake=o.ground?'{vec4 g='+(o.gv==='core'?'texture2D(uGl,mq)':o.gv==='near'?'vec4(mk.g,0.,0.,1.)':o.gv==='cfar'?'vec4(.8,0.,0.,1.)':o.gv==='air'?'vec4(.85,0.,0.,1.)':'texture2D(uGl2,mw)')+';gSky=g.r;gL=vec3(1.,.42,.13)*g.g*g.g*6.*uL1+vec3(.8,.9,1.)*g.b*g.b*6.*uL2;}':o.kind==='v'?'gSky=mix(vB.x,max(sqrt(vB.x)*.8,.10),uIn*(1.-step(.62,vB.x)));gL=vB.yzw*vB.yzw*6.*uL1+vL2*vL2*6.*uL2;':o.kind==='lm'?'{vec3 a=texture2D(uLa,vLm).rgb,b=texture2D(uLb,vLm).rgb;gSky=texture2D(uLs,vLm).r;gSky=mix(gSky,max(sqrt(gSky)*.8,.10),uIn);gL=a*a*6.*uL1+b*b*6.*uL2;}':'gSky=uP.w;gL=uP.rgb;';
   const LT=m.isMeshLambertMaterial;const GV=o.gv==='core'?'vec2 mq=(vW.xz-uOf-vec2(-150.,-62.))/vec2(268.,192.);vec3 mk=texture2D(uMask,mq).rgb;':o.gv==='near'?'vec3 mk=texture2D(uTm,vW.xz/1024.).rgb;':o.gv==='cfar'?'vec2 mw=(vW.xz-uGR.xy)/uGR.zw;vec3 mk=texture2D(uMk2,mw).rgb;':o.gv==='air'?'vec3 mk=vec3(0.,.9,.86);':'vec2 mw=(vW.xz-uGR.xy)/uGR.zw;vec3 mk=texture2D(uMk2,mw).rgb;';
@@ -55,6 +55,7 @@ export function patch(m,o){const own=o.own||{};m.userData.own=own;
    float edge=mk.b+(hN-.5)*.5+(.5-nr.g)*.12*(1.-mk.r);gSnow=smoothstep(.40,.62,edge);float slush=smoothstep(.16,.42,edge)*(1.-gSnow);
    vec2 nxy=(nr.rg*2.-1.)*(1.-slush*.5);gRo=mix(nr.b,.34,slush*.7);alb=mix(alb,alb*.55+vec3(.075,.075,.075),slush*.8);
    if(gSnow>.01){vec3 sc=textureGrad(uSn,g3,ddx*.21,ddy*.21).rgb,sn=textureGrad(uSnN,g3,ddx*.21,ddy*.21).rgb;alb=mix(alb,sc*mix(vec3(.80,.785,.76),vec3(.40,.39,.385),smoothstep(.46,.80,vn(vW.xz*.31)*.65+vn(vW.xz*1.9)*.35)),gSnow);nxy=mix(nxy,(sn.rg*2.-1.)*1.1,gSnow);gRo=mix(gRo,sn.b,gSnow);}
+   ${ULT.v?'gWet=smoothstep(.43,.53,vn(vW.xz*.17)*.62+vn(vW.xz*.71+7.)*.38)*(1.-smoothstep(.1,.6,gSnow))*(1.-slush*.35);alb=mix(alb,alb*.42+vec3(.052,.062,.070)*(.55+.9*vn(vW.xz*2.3)*vn(vW.xz*.9+3.)),gWet);gRo=mix(gRo*.92,.06,gWet);nxy*=1.-gWet*.94;':''}
    gNT=vec3(nxy,1.);diffuseColor.rgb*=alb;`:'#include <map_fragment>')+'\n'+(o.fac||'')+(o.pre||''));
   if(o.fac)f=f.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\nvarying vec2 vFu;');
   if(o.fac)s.vertexShader='varying vec2 vFu;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFu=uv;');
@@ -84,7 +85,7 @@ export function patch(m,o){const own=o.own||{};m.userData.own=own;
     radiance*=uEnv*smoothstep(.0,.55,gSky);
     #endif
    }`);
-  f=f.replace('#include <fog_fragment>',`gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vW,cameraPosition);`);
+  f=f.replace('#include <fog_fragment>',`gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vW,cameraPosition);${ULT.v&&o.ground?'gl_FragColor.a=1.-gWet*.94;':''}`);
   if(o.pane)f=f.replace('#include <opaque_fragment>','float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);diffuseColor.a=clamp(diffuseColor.a+fr*.6+gSnow,0.,1.);\n#include <opaque_fragment>');
   s.fragmentShader=f};
  m.customProgramCacheKey=()=>JSON.stringify([o.noenv?1:0,o.kind,o.snow||0,o.multi?1:0,o.ground?(o.gv||1):0,o.fac||'',o.emi||'',o.pre||'',o.glow?1:0,o.wind?1:0,o.pane?1:0,!!m.normalMap,!!m.isMeshLambertMaterial,o.shine||0]);return m}
