@@ -8,9 +8,9 @@ export const RB=[['hips',-1],['spine',0],['chest',1],['neck',2],['head',3],['jaw
 export const RM={};export const real=n=>RM[n]?.ok?RM[n]:null;
 export const small=()=>G.LOW.v;
 export function need(n){let r=RM[n];if(r)return r.p;r=RM[n]={n,ok:0,L:[],seen:0};return r.p=(async()=>{const s=small(),o={},p='w/r/'+n;const[J,c,m]=await Promise.all([G.geos(p+(s?'_l':'')+'.bin',o,false),G.pic(p+'_c'+(s?'_l':'')+'.webp',false),s?null:G.pic(p+'_n.webp',false)]);
- r.L=Object.values(o)[0];r.J=J[0].J;if(r.J.length)r.h=r.J[4][1]/1.535*1.76;c.colorSpace=THREE.SRGBColorSpace;for(const t of[c,m])if(t){t.flipY=false;t.anisotropy=s?2:8;t.needsUpdate=true}r.map=c;r.nor=m;r.ok=1;return r})().catch(e=>{delete RM[n];throw e})}
-export function rmat(r,o={}){const p={map:r.map,roughness:1,alphaTest:.42,side:THREE.DoubleSide,hq:!small(),...o};delete p.gain;if(r.nor)p.normalMap=r.nor;const m=dynMat('none',p);m.vertexColors=false;if(o.gain)m.color.setScalar(o.gain);else m.color.setRGB(1.16,1.18,1.25);return m}
-export function rbones(J){const B=RB.map(([n],i)=>{const o=new THREE.Bone();o.name=n;return o});RB.forEach(([,p],i)=>{const a=J[i],b=p<0?[0,0,0]:J[p];B[i].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(p>=0)B[p].add(B[i])});return B}
+ r.L=Object.values(o)[0];r.J=J[0].J;r.bn=J[0].bn;if(r.J.length&&!r.bn)r.h=r.J[4][1]/1.535*1.76;c.colorSpace=THREE.SRGBColorSpace;for(const t of[c,m])if(t){t.flipY=false;t.anisotropy=s?2:8;t.needsUpdate=true}r.map=c;r.nor=m;r.ok=1;return r})().catch(e=>{delete RM[n];throw e})}
+export function rmat(r,o={}){const p={map:r.map,roughness:1,alphaTest:r.bn?.24:.42,side:THREE.DoubleSide,hq:!small(),...o};delete p.gain;if(r.nor)p.normalMap=r.nor;const m=dynMat('none',p);m.vertexColors=false;if(o.gain)m.color.setScalar(o.gain);else m.color.setRGB(1.16,1.18,1.25);return m}
+export function rbones(J,bn){const RB_=bn||RB,B=RB_.map(([n],i)=>{const o=new THREE.Bone();o.name=n;return o});RB_.forEach(([,p],i)=>{const a=J[i],b=p<0?[0,0,0]:J[p];B[i].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(p>=0)B[p].add(B[i])});return B}
 // подробность по расстоянию
 export const rlod=(r,d)=>{const L=r.L,s=small();return L[Math.min(L.length-1,s?(d<11?0:1):(d<7?0:d<24?1:2))]};
 // ——— человек, который стоит или сидит на месте: дышит, переминается, смотрит на героя ———
