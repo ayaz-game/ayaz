@@ -28,7 +28,7 @@ def mesh(P,cuts,lo,hi,h,disp=None):
         s,g=sub(p,p.k+.03);d=-p.d(g);a=F[s];q=np.maximum(p.k-np.abs(a-d),0)/p.k;F[s]=np.maximum(a,d)+q*q*p.k*.25
     if disp is not None:
         m=np.abs(F)<.06;i=np.where(m);g=np.stack([ax[k][i[k]] for k in range(3)],-1);F[m]+=disp(g)
-    v,f,_,_=marching_cubes(F,0.);v=v*h+lo;return v.astype(np.float64),f[:,::-1]
+    v,f,_,_=marching_cubes(F,0.);v=v*h+lo;return v.astype(np.float64),f
 def weights(v,P,nb,sg=.020):
     d=np.full((len(v),nb),9.)
     for p in P: d[:,p.b]=np.minimum(d[:,p.b],p.d(v.astype(np.float32)))
