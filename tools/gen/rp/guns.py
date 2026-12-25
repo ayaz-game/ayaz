@@ -218,7 +218,7 @@ def bake_(OB,S=2048):
 def save():
     c=cv2.imread(D+'guns_c.png');n=cv2.imread(D+'guns_n.png')
     for sz,q,s in((2048,88,''),(1024,84,'_l')): cv2.imwrite(W+'guns_c'+s+'.webp',c if sz==2048 else cv2.resize(c,(sz,sz),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,q])
-    cv2.imwrite(W+'guns_n.webp',n,[cv2.IMWRITE_WEBP_QUALITY,84]);cv2.imwrite(W+'guns_n_l.webp',cv2.resize(n,(1024,1024),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,80])
+    cv2.imwrite(W+'guns_n.webp',cv2.resize(n,(1536,1536),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,74]);cv2.imwrite(W+'guns_n_l.webp',cv2.resize(n,(768,768),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,76])
 if __name__=='__main__':
     OB=build();L=export(OB);print({n:(len(q[0]),len(q[3])) for n,q in L},packs(W+'guns.bin',L),flush=True)
     if 'nobake' not in sys.argv: bake_(OB)
