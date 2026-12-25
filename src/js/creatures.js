@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {clamp,lerp,smooth,n3,fbm3,rng} from './util.js';
 import {dynMat} from './dyn.js';
 import {LITE} from './gfx.js';
+import * as RE from './real.js';
 const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
 const cap=(p,a,b,r0,r1)=>{const x=p[0]-a[0],y=p[1]-a[1],z=p[2]-a[2],u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2];const h=clamp((x*u+y*v+z*w)/(u*u+v*v+w*w));return Math.hypot(x-u*h,y-v*h,z-w*h)-(r0+(r1-r0)*h)};
 const ell=(p,c,r)=>{const x=(p[0]-c[0])/r[0],y=(p[1]-c[1])/r[1],z=(p[2]-c[2])/r[2];const k0=Math.hypot(x,y,z),k1=Math.hypot(x/r[0],y/r[1],z/r[2]);return k1<1e-6?-Math.min(...r):k0*(k0-1)/k1};
@@ -208,7 +209,7 @@ export function* buildMen(){const F=(o)=>({hat:[.1,.1,.1],...(o.beard?{}:{fresh:
 
 // ——— анимируемое тело ———
 export class Body{
- constructor(kind){const L=kind==='listener',BB=L?LB:kind==='wolf'||kind==='beast'?WB:kind==='flyer'?FB:UB;this.kind=kind;this.L=L;this.M=/^man_/.test(kind);this.mat=this.M?dynMat('cloth',{roughness:.93}):dynMat('skin',{mon:1,roughness:L?.75:.85});this.mat.vertexColors=true;
+ constructor(kind){const L=kind==='listener',BB=L?LB:kind==='wolf'||kind==='beast'?WB:kind==='flyer'?FB:UB;this.kind=kind;this.L=L;this.M=/^man_/.test(kind);const Q=this.M?RE.real(kind.slice(4)):RE.real(L?'lis':kind);if(Q||!Geo[kind]){if(!Q)throw new Error('нет модели '+kind);this.R=Q;this.mat=RE.rmat(Q,this.M?{}:{mon:1,rim:.14,gain:this.gain=({gh2:.70,ghm:.76,gh3:.80,gh4:.86,lis:1.1})[Q.n]||.92});this.bones=RE.rbones(Q.J);this.root=new THREE.Group();this.mesh=new THREE.SkinnedMesh(RE.rlod(Q,9),this.mat);this.mesh.add(this.bones[0]);this.root.add(this.mesh);this.root.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton(this.bones));this.mesh.castShadow=!LITE.v;this.mesh.receiveShadow=true;this.mesh.frustumCulled=false;this.J=Object.fromEntries(this.bones.map(b=>[b.name,b]));this.hy=Q.J[0][1];this.ph=Math.random()*6;this.t=Math.random()*9;this.pose={};this.tw=0;return}this.mat=this.M?dynMat('cloth',{roughness:.93}):dynMat('skin',{mon:1,roughness:L?.75:.85});this.mat.vertexColors=true;
   this.bones=BB.map(b=>{const o=new THREE.Bone();o.name=b[0];return o});BB.forEach((b,i)=>{const p=b[1]<0?[0,0,0]:BB[b[1]].slice(2);this.bones[i].position.set(b[2]-p[0],b[3]-p[1],b[4]-p[2]);if(b[1]>=0)this.bones[b[1]].add(this.bones[i])});
   this.root=new THREE.Group();this.mesh=new THREE.SkinnedMesh(Geo[kind],this.mat);this.mesh.add(this.bones[0]);this.root.add(this.mesh);this.root.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton(this.bones));this.mesh.castShadow=!LITE.v;this.mesh.receiveShadow=true;this.mesh.frustumCulled=false;
   this.J=Object.fromEntries(this.bones.map(b=>[b.name,b]));this.hy=BB[0][3];this.ph=Math.random()*6;this.t=Math.random()*9;this.pose={};this.tw=0}

@@ -1,3 +1,4 @@
+import {HD} from './real.js';
 // Частицы, пламя, пар, предметы, двери, оружие в руках
 import * as THREE from 'three';
 
@@ -87,6 +88,6 @@ export function item(kind){const g=new THREE.Group(),D=(n,o)=>{const m=dynMat(n,
  else if(kind==='note'){const m=D('cloth',{color:0xd8ccaa,side:THREE.DoubleSide});const p=new THREE.PlaneGeometry(.21,.29,6,8),P=p.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,Math.sin(P.getX(i)*18)*.008+Math.sin(P.getY(i)*11)*.01);p.computeVertexNormals();g.add(G(p,m,0,.02,0,-Math.PI/2,0,.4))}
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:tex.glow,color:0x9fc4d8,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.setScalar(.5);gl.position.y=.08;g.add(gl);g.gl=gl;return g}
 // ——— руки ———
-export function viewModel(){const s=new THREE.Scene(),R=new THREE.Group(),L=new THREE.Group(),hm=dynMat('cloth',{roughness:1});hm.vertexColors=true;hm.normalScale.set(.6,.6);const gun=gunMesh(),torch=torchMesh();
- const hr=new THREE.Mesh(Geo.handR,hm);hr.position.set(-.005,-.03,.032);R.add(gun,hr);torch.position.set(0,.012,-.05);const hl=new THREE.Mesh(Geo.handL,hm);hl.scale.x=-1;hl.position.set(.004,.012,-.0);L.add(torch,hl);const hf=new THREE.Mesh(Geo.handF,hm);hf.visible=false;s.add(hf);s.add(R,L);
- const p=new THREE.PointLight(0xffe8c8,0,2,1.4);p.position.set(-.05,.12,-.5);const f=new THREE.PointLight(0xffb060,0,3,1.2);f.position.set(.12,0,-.8);const k=new THREE.DirectionalLight(0xbfd4e6,.25);k.position.set(-.4,1,.5);s.add(p,f,k);return{s,R,L,gun,torch,p,f,k,mats:[hm,...gun.mats,...torch.mats],hl,hf}}
+export function viewModel(){const s=new THREE.Scene(),R=new THREE.Group(),L=new THREE.Group(),hm=HD.mR;const gun=gunMesh(),torch=torchMesh();
+ const hr=new THREE.Mesh(HD.R,hm);R.add(gun,hr);torch.position.set(0,.012,-.05);const hl=new THREE.Mesh(HD.L,HD.mL);hl.position.set(0,.012,-.022);L.add(torch,hl);const hf=new THREE.Mesh(HD.F,HD.mL);hf.visible=false;s.add(hf);s.add(R,L);
+ const p=new THREE.PointLight(0xffe8c8,0,2,1.4);p.position.set(-.05,.12,-.5);const f=new THREE.PointLight(0xffb060,0,3,1.2);f.position.set(.12,0,-.8);const k=new THREE.DirectionalLight(0xbfd4e6,.25);k.position.set(-.4,1,.5);s.add(p,f,k);return{s,R,L,gun,torch,p,f,k,mats:[hm,HD.mL,...gun.mats,...torch.mats],hl,hf}}
