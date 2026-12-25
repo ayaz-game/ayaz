@@ -9,7 +9,7 @@ export const RM={};export const real=n=>RM[n]?.ok?RM[n]:null;
 export const small=()=>G.LOW.v;
 export function need(n){let r=RM[n];if(r)return r.p;r=RM[n]={n,ok:0,L:[],seen:0};return r.p=(async()=>{const s=small(),o={},p='w/r/'+n;const[J,c,m]=await Promise.all([G.geos(p+(s?'_l':'')+'.bin',o,false),G.pic(p+'_c'+(s?'_l':'')+'.webp',false),s?null:G.pic(p+'_n.webp',false)]);
  r.L=Object.values(o)[0];r.J=J[0].J;r.bn=J[0].bn;if(r.J.length&&!r.bn)r.h=r.J[4][1]/1.535*1.76;c.colorSpace=THREE.SRGBColorSpace;for(const t of[c,m])if(t){t.flipY=false;t.anisotropy=s?2:8;t.needsUpdate=true}r.map=c;r.nor=m;r.ok=1;return r})().catch(e=>{delete RM[n];throw e})}
-export function rmat(r,o={}){const p={map:r.map,roughness:1,alphaTest:r.bn?.24:.42,side:THREE.DoubleSide,hq:!small(),...o};delete p.gain;if(r.nor)p.normalMap=r.nor;const m=dynMat('none',p);m.vertexColors=false;if(o.gain)m.color.setScalar(o.gain);else m.color.setRGB(1.16,1.18,1.25);return m}
+export function rmat(r,o={}){const p={map:r.map,roughness:1,alphaTest:r.bn?.24:.42,side:THREE.DoubleSide,hq:!small(),...o};delete p.gain;if(r.nor){p.normalMap=r.nor;p.normalScale=new THREE.Vector2(1,-1)}const m=dynMat('none',p);m.vertexColors=false;if(o.gain)m.color.setScalar(o.gain);else m.color.setRGB(1.16,1.18,1.25);return m}
 export function rbones(J,bn){const RB_=bn||RB,B=RB_.map(([n],i)=>{const o=new THREE.Bone();o.name=n;return o});RB_.forEach(([,p],i)=>{const a=J[i],b=p<0?[0,0,0]:J[p];B[i].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(p>=0)B[p].add(B[i])});return B}
 // подробность по расстоянию
 export const rlod=(r,d)=>{const L=r.L,s=small();return L[Math.min(L.length-1,s?(d<11?0:1):(d<7?0:d<24?1:2))]};
@@ -34,4 +34,10 @@ export function figs(dt,px,py,pz,fx,fz,nf){for(const f of FIGS)f.tick(dt,px,py,p
 // руки героя: перчатки и рукава, подогнаны под рукоять, фонарь и цевьё (gen/rp/hand.py)
 export const HD={};
 export async function hands(){const s=small(),o={},q=n=>G.pic('w/r/hands_'+n+'.webp');const[J,cr,cl,nr,nl]=await Promise.all([G.geos('w/r/hands'+(s?'_l':'')+'.bin',o),q('R_c'+(s?'_l':'')),q('L_c'+(s?'_l':'')),s?null:q('R_n'),s?null:q('L_n')]);
- for(const t of[cr,cl,nr,nl])if(t){t.flipY=false;t.anisotropy=8;t.needsUpdate=true}cr.colorSpace=cl.colorSpace=THREE.SRGBColorSpace;const M=(c,n)=>{const p={map:c,roughness:1,hq:!s,side:THREE.DoubleSide};if(n)p.normalMap=n;const m=dynMat('none',p);m.vertexColors=false;m.color.setScalar(1.9);return m};HD.mR=M(cr,nr);HD.mL=M(cl,nl);for(const k of'RLF')HD[k]=o[k][0]}
+ for(const t of[cr,cl,nr,nl])if(t){t.flipY=false;t.anisotropy=8;t.needsUpdate=true}cr.colorSpace=cl.colorSpace=THREE.SRGBColorSpace;const M=(c,n)=>{const p={map:c,roughness:1,hq:!s,side:THREE.DoubleSide};if(n){p.normalMap=n;p.normalScale=new THREE.Vector2(1,-1)}const m=dynMat('none',p);m.vertexColors=false;m.color.setScalar(1.9);return m};HD.mR=M(cr,nr);HD.mL=M(cl,nl);for(const k of'RLF')HD[k]=o[k][0]}
+
+// оружие: одна картинка на всё, сталь и дерево отдельными материалами (gen/rp/guns.py)
+export const GN={};
+export async function guns(){const s=small(),q=n=>G.pic('w/r/guns_'+n+(s?'_l':'')+'.webp'),[,c,n]=await Promise.all([G.geos('w/r/guns.bin',GN),q('c'),q('n')]);for(const t of[c,n]){t.flipY=false;t.anisotropy=8;t.needsUpdate=true}c.colorSpace=THREE.SRGBColorSpace;GN.c=c;GN.n=n}
+// k: части, что крепятся к оружию прямо; остальные добавляет вызывающий
+export function gunKit(...k){const g=new THREE.Group(),M=(me)=>{const m=dynMat('none',{map:GN.c,normalMap:GN.n,roughness:1,metalness:me?.5:0,hq:true});m.vertexColors=false;m.color.setScalar(me?1.5:1.35);return m},m=M(1),w=M(0);g.mats=[m,w];g.part=(n,to=g,k_=0)=>{const m_=k_?M(1):m;if(k_){m_.color.setScalar(k_);g.mats.push(m_)}for(const[q,ma]of[['m',m_],['w',w]]){const ge=GN[n+'_'+q];if(!ge)continue;const o=new THREE.Mesh(ge,ma);o.castShadow=true;to.add(o)}return to};for(const n of k)g.part(n);return g}

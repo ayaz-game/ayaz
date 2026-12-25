@@ -1,4 +1,4 @@
-import {HD} from './real.js';
+import {HD,gunKit} from './real.js';
 // Частицы, пламя, пар, предметы, двери, оружие в руках
 import * as THREE from 'three';
 
@@ -71,11 +71,8 @@ const smooth_=x=>x<0?0:x>1?1:x;
 // ——— предметы ———
 const G=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;return o};
 const cy=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n),bo=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
-export function gunMesh(){const g=new THREE.Group(),m=dynMat('none',{color:0x3d4044,metalness:.55,roughness:.38}),d=dynMat('none',{color:0x1b1c1e,metalness:.5,roughness:.5}),w=dynMat('wood',{color:0xa07450,roughness:.6});g.mats=[m,d,w];
- const A=(a,b,...r)=>g.add(G(a,b,...r));A(cy(.0095,.0105,.17),m,0,.032,-.155,Math.PI/2);A(cy(.0062,.0062,.172,10),d,0,.032,-.1565,Math.PI/2);A(bo(.007,.012,.16),m,0,.046,-.15);A(bo(.005,.014,.012),d,0,.056,-.225);A(cy(.006,.006,.12,10),m,0,.012,-.13,Math.PI/2);
- const cyl=new THREE.Group();cyl.add(G(cy(.0235,.0235,.047,24),m,0,0,0,Math.PI/2));for(let i=0;i<6;i++){const a=i/6*6.283+.52;cyl.add(G(cy(.0056,.0056,.05,8),d,Math.cos(a)*.0225,Math.sin(a)*.0225,-.006,Math.PI/2))}cyl.position.set(0,.022,-.03);g.add(cyl);g.cyl=cyl;
- A(bo(.017,.012,.078),m,0,.05,-.03);A(bo(.017,.066,.026),m,0,.024,.011);A(bo(.015,.012,.07),m,0,-.006,-.028);const gp=new THREE.CapsuleGeometry(.0165,.06,5,12);const q=G(gp,w,0,-.034,.036,.42);q.scale.set(.86,1,1.25);g.add(q);A(new THREE.TorusGeometry(.0165,.0028,6,18),m,0,-.02,-.022,0,Math.PI/2);A(bo(.004,.02,.005),d,0,-.017,-.018,.3);const h=G(bo(.006,.026,.01),d,0,.062,.026,.5);g.add(h);g.ham=h;return g}
-export function torchMesh(){const g=new THREE.Group(),m=dynMat('none',{color:0x23272a,metalness:.4,roughness:.5}),l=new THREE.MeshBasicMaterial({color:0xffffff});g.mats=[m];g.lens=l;g.add(G(cy(.0165,.0165,.15,18),m,0,0,.0,Math.PI/2),G(cy(.029,.0175,.04,20),m,0,0,-.092,Math.PI/2),G(cy(.029,.029,.018,20),m,0,0,-.12,Math.PI/2),G(new THREE.CircleGeometry(.0255,20),l,0,0,-.1292,0,Math.PI));for(let i=0;i<5;i++)g.add(G(new THREE.TorusGeometry(.017,.0014,5,18),m,0,0,-.02+i*.017));return g}
+export function gunMesh(){const g=gunKit('rev'),c=new THREE.Group(),h=new THREE.Group();c.position.set(0,.022,-.03);h.position.set(0,.036,.0175);h.rotation.x=.5;g.add(g.part('cyl',c),g.part('ham',h));g.cyl=c;g.ham=h;return g}
+export function torchMesh(){const g=gunKit('torch'),l=new THREE.MeshBasicMaterial({color:0xffffff});g.lens=l;g.add(G(new THREE.CircleGeometry(.0252,24),l,0,0,-.1292,0,Math.PI));return g}
 export function item(kind){const g=new THREE.Group(),D=(n,o)=>{const m=dynMat(n,o);(g.mats||=[]).push(m);return m};
  if(kind==='gun'){const q=gunMesh();q.rotation.set(0,.6,Math.PI/2);g.add(q);g.mats=q.mats}
  else if(kind==='mask'){const m=D('none',{color:0x1d2322,roughness:.62});const h=G(new THREE.SphereGeometry(.115,20,14),m);h.scale.set(1,1.1,.85);g.add(h);for(const s of[-1,1]){g.add(G(cy(.036,.04,.03,18),D('none',{color:0x3a3d3c,metalness:.6,roughness:.4}),s*.048,.035,.09,Math.PI/2+.1,0,s*-.3));g.add(G(new THREE.CircleGeometry(.032,18),D('none',{color:0x0a1012,roughness:.08,metalness:.2}),s*.052,.036,.108,-.1,s*.3))}g.add(G(cy(.045,.045,.07,18),D('rust',{color:0x9aa890}),0,-.06,.13,Math.PI/2-.3));g.position.y=.1}

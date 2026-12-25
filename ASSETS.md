@@ -9,6 +9,8 @@
 | Текстуры и часть моделей | `game/t/`, `game/tm/` | Poly Haven, ambientCG, OpenGameArt, Kayque Rotondo (CC0) |
 | Основа лиц | `tools/gen/heads.json` | MakeHuman (CC0) |
 | Живые люди, твари, замёрзшие, руки героя | `game/w/r/`, `tools/gen/rp/` | сделаны на основе MakeHuman (тело, одежда, кожа, волосы, CC0) |
+| Волк, тварь, гигантская ворона | `game/w/r/`, `tools/gen/rp/beasts*.py` | вылеплены кодом для этой игры |
+| Револьвер, ружьё, винтовка, фонарь | `game/w/r/guns*`, `tools/gen/rp/guns.py` | сделаны кодом для этой игры, без марок и клейм |
 | Огни городов в мультике | `tools/film/` | GeoNames (CC BY 4.0), берега: Natural Earth |
 | Шрифты | `tools/fonts/` | Fira Sans, Caveat (SIL Open Font License) |
 | Движок | внутри `game/js/ayaz.js` | three.js (MIT) |
