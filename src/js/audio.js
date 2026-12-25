@@ -163,10 +163,11 @@ export function sfx(n,pos,g=1){if(!C)return;if(pos){const d=Math.hypot(pos[0]-LP
  case'heart':{const d=D(1,.05);tone(d,{d:.14,f:62,f2:40,g:1.1});tone(d,{t:.2,d:.16,f:52,f2:34,g:.8});break}
  case'gasp':noise(D(.7,.2),{d:.5,f:700,f2:1700,q:1.5,g:1,a:.18});break}}
 // ——— выстрел: запись + удар в низах + щелчок механики + эхо от домов; всё остальное на миг глохнет ———
-export function gun(sg,open=1,g=1){if(!C)return;const T=C.currentTime,D=C.createGain();D.gain.value=g;D.connect(gb);const w=C.createGain();w.gain.value=open>.5?.35:.95;D.connect(w).connect(verb);
- const L_=SM[sg?'shotgun':'shot'];if(L_){const n=C.createBufferSource();n.buffer=L_[R()*L_.length|0];n.playbackRate.value=(sg?.90:.95)+R()*.08;const q=C.createGain();q.gain.value=sg?1.25:1.1;n.connect(q).connect(D);n.start()}
+export function gun(sg,open=1,g=1,rf=false){if(!C)return;const T=C.currentTime,D=C.createGain();D.gain.value=g;D.connect(gb);const w=C.createGain();w.gain.value=open>.5?.35:.95;D.connect(w).connect(verb);
+ const L_=SM[sg?'shotgun':'shot'];if(L_){const n=C.createBufferSource();n.buffer=L_[R()*L_.length|0];n.playbackRate.value=(rf?.72:sg?.90:.95)+R()*(rf?.04:.08);if(rf&&SM.shot){const c=C.createBufferSource();c.buffer=SM.shot[R()*SM.shot.length|0];c.playbackRate.value=.82;const v=C.createGain();v.gain.value=1.2;c.connect(v).connect(D);c.start()}const q=C.createGain();q.gain.value=sg?1.25:1.1;n.connect(q).connect(D);n.start()}
  noise(D,{d:sg?.035:.022,f:sg?2100:3200,q:.3,g:sg?1.5:1.3,a:.0004});noise(D,{d:sg?.34:.20,f:sg?620:900,f2:sg?70:120,q:.4,g:sg?1.7:1.1,a:.001,buf:pink});
  const k=phone?2.1:1;tone(D,{d:sg?.30:.17,f:(sg?120:150)*k,f2:(sg?30:42)*k,g:sg?1.5:1.0,a:.001});tone(D,{d:.05,f:sg?260:340,f2:110,type:'triangle',g:.6,a:.0006});
+ if(rf){noise(D,{d:.018,f:5200,q:.4,g:1.7,a:.0002});if(open>.5)for(const[t,a,f]of[[.42,.30,900],[.88,.20,600],[1.45,.12,380],[2.1,.06,260]])noise(D,{t:t+R()*.04,d:.6+t*.4,f,f2:f*.3,q:.6,g:a*1.5,a:.05+t*.05,buf:pink})}
  if(open>.5)for(const[t,a,f]of sg?[[.17,.30,620],[.34,.20,430],[.60,.13,300],[.95,.07,220]]:[[.15,.22,760],[.31,.14,520],[.56,.08,360]])noise(D,{t:t+R()*.03,d:.34+t*.5,f,f2:f*.35,q:.5,g:a*1.5,a:.03+t*.05,buf:pink});
  const o=out.gain;o.cancelScheduledValues(T);o.setValueAtTime(vol*LOUD,T);o.linearRampToValueAtTime(vol*LOUD*(sg?.28:.42),T+.012);o.setTargetAtTime(vol*LOUD,T+(sg?.16:.08),sg?.22:.14)}
 // ——— музыка: дорожка сама затихает к краям, следующая входит внахлёст; между повторами тишина ———
